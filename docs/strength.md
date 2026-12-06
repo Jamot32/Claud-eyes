@@ -17,8 +17,8 @@ across makers.
   PLA sheets give 12 to 24 MPa across layers; the better standard PLA and PLA+ sheets give 31 to 37. Matte
   PLA is fine for the camera mount, cable clips and covers; our own parts are now shaped to pass on its numbers.
 - **Settings:** 220 °C nozzle, 0.20 mm layers, 4 walls on the load-bearing parts, door open and top cover
-  off for PLA. The OFFICIAL slices in [print-day.md](print-day.md) already have the first two. The FAST
-  slices (0.28 mm layers) trade away layer bond.
+  off for PLA. The slices in [print-day.md](print-day.md) use all of these (re-sliced 2026-12-05 with 4 walls).
+  The 0.28 mm FAST slices were dropped because they trade away layer bond.
 - **Our own parts changed shape.** Camera mount: the gussets now run the full plate length, which cuts the
   crash stress from 15 to 4.4 MPa. Cable clip: the ring now stands on a stem, which cuts the snap-on strain
   from about 6 % to 1.9 %.
@@ -280,9 +280,9 @@ A search of the project's GitHub issues found no report of a cracked part.
 2. The shoulder-lift and elbow servo temperatures after 30 minutes in the usual poses (the servos report it
    over the bus). Above 45 °C, print Rotation_Pitch, Motor_holder_SO101_Base and Upper_arm in PETG. 45 °C is
    my threshold: about 10 °C under where PLA softens.
-3. Re-slice the load-bearing plates with 4 walls. The times and grams in print-day.md are for 2 walls.
+3. Done: the load-bearing plates are re-sliced with 4 walls; print-day.md has the new times and grams.
 4. Measure the real cable bundle, run `mech/cable_clip.py` with that diameter, print one clip and check that
-   it holds the bundle. Then re-slice the four clips; the clip G-code in print-day.md was made from the old shape.
+   it holds the bundle. The clip G-code in print-day.md already uses the new shape at the default 6 mm bundle; re-slice if the bundle differs.
 5. Print one clearance coupon per printer and per filament before trusting fits.
 6. Weigh the camera, ring light and cables, and put the total in `EXTRA_WRIST_KG` in `mech/loads.py`. The
    camera listing says 68 g, which probably includes its 1 m cable [46].
