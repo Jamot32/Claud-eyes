@@ -16,11 +16,12 @@ The GitHub repo (`Jamot32/Claud-eyes`) is the single source of truth. Both machi
 | Tool | Mac | Desktop |
 |---|---|---|
 | build123d 0.14, MuJoCo 4.1, PlatformIO 6.2 | venv at `~/Documents/GitHub/Claud-eyes-venv` | venv at `C:\Users\syoun\orca\Claud-eyes-venv` |
+| MCP Python SDK (`mcp` 2.3.0), for `arm_mcp/` | installed in the venv | not installed yet |
 | KiCad 10.0.8 (`kicad-cli`) | `/Applications/KiCad` | on user PATH |
 | KiCad MCP (`kicad-mcp-pro`, write mode) | registered as `kicad` | registered as `kicad` |
 | OrcaSlicer 2.5.3 (CLI) | `/Applications/OrcaSlicer.app` | on user PATH |
 | arduino-cli 1.6.0 | `~/.local/bin` | on user PATH |
-| Fusion 360 | not installed | installed; MCP pending sign-in |
+| Fusion 360 | installed; main CAD tool; MCP on (registered as `fusion`, port 27182) | installed; MCP pending sign-in |
 | Blender | installed, not connected to Claude Code | connected (`blender-mcp`), rarely used |
 
 Printer: QIDI X-Max (borrowed). Specs, size limits and design rules are in [printer.md](printer.md).
@@ -32,10 +33,35 @@ docs/        requirements, decisions, measurements (this file lives here)
 mech/        build123d scripts: one .py per part, exports STEP + STL
 pcb/         KiCad project
 sim/         MuJoCo model of the SO-101 + test scripts
+arm_mcp/     MCP server: lets an agent move the arm and take photos (simulated arm for now)
 firmware/    PlatformIO projects (only if we add a microcontroller)
 ```
 
 Generated files (STEP, STL, 3MF, Gerbers, renders) go in an `out/` folder inside each area and are not committed, unless a specific version is needed for ordering.
+
+## Fusion sync
+
+The Fusion project **Claud-eyes** mirrors this repo through Fusion's local MCP server (free, no cloud API). Fusion must be open with Preferences > General > API > Fusion MCP Server turned on.
+
+| Fusion folder | Owner | Direction |
+|---|---|---|
+| `repo` | part scripts in `mech/` and the SO-101 files | repo to Fusion; view only in Fusion, edits there are overwritten |
+| `fusion` | designs made in Fusion | Fusion to repo, exported to `mech/fusion/` as `.step` + `.f3d` |
+
+Commands (any Python 3):
+
+```
+python3 tools/fusion_sync.py status   # is Fusion reachable?
+python3 tools/fusion_sync.py push     # rebuild parts, upload changed files to Fusion "repo"
+python3 tools/fusion_sync.py pull     # export new/changed Fusion designs into mech/fusion/
+python3 tools/fusion_sync.py sync     # both
+```
+
+- After every `git pull` or merge, the `.githooks/post-merge` hook runs `push` automatically. Enable it once per clone: `git config core.hooksPath .githooks`.
+- After designing in Fusion: run `pull`, then commit `mech/fusion/`.
+- If Fusion is closed, the sync prints a note and exits cleanly; it never blocks git.
+- Each machine keeps its own sync state in `.fusion_sync/` (not committed).
+- Re-uploading a file to Fusion makes a duplicate, so `push` deletes the old copy in `repo` first. Never put your own designs in `repo`.
 
 ## Loop 1: Mechanical part
 

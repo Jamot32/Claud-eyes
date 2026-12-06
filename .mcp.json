@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "claud-eyes-arm": {
+      "command": "/Users/siyoungpark/Documents/GitHub/Claud-eyes-venv/bin/python",
+      "args": [
+        "arm_mcp/server.py"
+      ]
+    }
+  }
+}

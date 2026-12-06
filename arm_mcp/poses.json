@@ -1,0 +1,26 @@
+{
+  "home": {
+    "shoulder_pan": 0,
+    "shoulder_lift": 0,
+    "elbow_flex": 0,
+    "wrist_flex": 0,
+    "wrist_roll": 0,
+    "gripper": 0
+  },
+  "rest": {
+    "shoulder_pan": 0,
+    "shoulder_lift": -95,
+    "elbow_flex": 90,
+    "wrist_flex": 62,
+    "wrist_roll": 0,
+    "gripper": 0
+  },
+  "look-down": {
+    "shoulder_pan": 0,
+    "shoulder_lift": -5,
+    "elbow_flex": 10,
+    "wrist_flex": 80,
+    "wrist_roll": 0,
+    "gripper": 0
+  }
+}
