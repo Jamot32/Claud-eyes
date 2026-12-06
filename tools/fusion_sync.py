@@ -134,7 +134,12 @@ def push(fx, rebuild=True):
     if rebuild:
         build()
     state = load_state()
-    changed = [p for p in repo_parts() if state["pushed"].get(p.name) != sha(p)]
+    in_fusion = set(json.loads(fx.run_script(FUSION_LIB + """
+def run(_context: str):
+    print(json.dumps([f.name for f in files(folder("repo"))]))
+""").strip().splitlines()[-1]))
+    # changed locally, or missing in Fusion (an upload can fail after we started it)
+    changed = [p for p in repo_parts() if state["pushed"].get(p.name) != sha(p) or p.stem not in in_fusion]
     if not changed:
         print("fusion_sync push: nothing changed")
         return
