@@ -142,12 +142,11 @@ def push(fx, rebuild=True):
 PATHS = {json.dumps([p.as_posix() for p in changed])}
 def run(_context: str):
     dest = folder("repo")
-    root = project().rootFolder
     names = [p.split("/")[-1].rsplit(".", 1)[0] for p in PATHS]
     # Re-uploading the same name makes a duplicate, not a new version, so drop
-    # the old copy first (also clears early uploads left in the project root).
+    # the old copy first. Only ever touch the "repo" folder.
     blocked = set()
-    for f in files(dest) + files(root):
+    for f in files(dest):
         if f.name in names:
             try:
                 f.deleteMe()
