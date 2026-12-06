@@ -1,0 +1,32 @@
+"""Shared print rules for the QIDI X-Max (see docs/printer.md).
+
+Every part script imports from here so all parts use the same numbers.
+Starting values; update after the clearance test print (docs/measurements.md).
+"""
+
+# Build volume limits in mm (full volume 300 x 250 x 300, minus 10 mm margin per side)
+MAX_X, MAX_Y, MAX_Z = 280.0, 230.0, 280.0
+
+NOZZLE = 0.4
+LAYER = 0.2
+MIN_WALL = 1.6          # 4 lines
+STRUCT_WALL = 2.4       # load-bearing parts
+MIN_FEATURE = 0.8
+
+SLIDE_FIT = 0.3         # per side, sliding/rotating fit
+PRESS_FIT = 0.1         # per side
+VERTICAL_HOLE_COMP = 0.2  # added to diameter of vertically printed holes
+
+SCREW_CLEARANCE = {"M2": 2.4, "M2.5": 2.9, "M3": 3.4}
+HEAT_SET_M3 = {"hole": 4.0, "depth": 5.5}
+
+MAX_OVERHANG_DEG = 45.0
+MAX_BRIDGE = 20.0
+
+
+def check_fits(part) -> None:
+    """Assert a build123d part fits the printer in some axis-aligned orientation."""
+    bb = part.bounding_box()
+    dims = sorted([bb.size.X, bb.size.Y, bb.size.Z])
+    limits = sorted([MAX_X, MAX_Y, MAX_Z])
+    assert all(d <= l for d, l in zip(dims, limits)), f"part {dims} exceeds printer limits {limits}"

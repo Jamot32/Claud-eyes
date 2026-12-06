@@ -1,0 +1,11 @@
+# Generated build outputs (regenerate by running the part scripts)
+mech/out/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
