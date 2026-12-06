@@ -24,7 +24,7 @@ The GitHub repo (`Jamot32/Claud-eyes`) is the single source of truth. Both machi
 | Fusion 360 | installed; main CAD tool; MCP on (registered as `fusion`, port 27182) | installed; MCP pending sign-in |
 | Blender | installed, not connected to Claude Code | connected (`blender-mcp`), rarely used |
 
-Printer: QIDI X-Max (borrowed). Specs, size limits and design rules are in [printer.md](printer.md).
+Printers: four identical QIDI X-Max at a print lab, used in person. Specs, size limits and design rules are in [printer.md](printer.md).
 
 ## Repo layout
 

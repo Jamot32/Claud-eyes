@@ -1,6 +1,6 @@
 # Printer: QIDI Tech X-Max (2020)
 
-Borrowed printer. All mechanical parts are designed to fit and print well on it.
+Shared printers at a print lab: four identical QIDI X-Max units, used in person. All mechanical parts are designed to fit and print well on them; long jobs are split across the four printers in parallel (see print-day.md).
 
 ## Specs
 
