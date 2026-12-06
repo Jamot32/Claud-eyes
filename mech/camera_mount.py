@@ -22,9 +22,14 @@ vertical, the front plate and gussets are vertical walls, and the lens hole
 is a short 15.6 mm horizontal bridge. The four camera standoffs are 4 mm
 horizontal stubs in this orientation: enable supports for them (support
 blockers elsewhere). 0.12 mm layers (docs/printer.md).
+In this orientation a push on the plate pulls the layers apart, so the two
+gussets run the whole plate length and check() holds the plate to
+printer.Z_TENSILE at CRASH_N (docs/strength.md). Print with 4 walls so the
+plate and gussets come out solid, as that check assumes.
 Assembly order: bolt the mount to the wrist first, then the camera; the board
 covers the M3 screw path. The camera's lens-holder base must fit in the
-CAM_STANDOFF gap or through the lens bore.
+CAM_STANDOFF gap or through the lens bore. The gussets close both sides under
+the plate, so the camera cable leaves towards the far edge.
 Hardware: 2x M3x8 socket head + 2x M3 hex nut (in the wrist recesses),
 4x M2 self-tapping screws (spare Feetech servo screws) for the camera board.
 """
@@ -75,6 +80,8 @@ CLAMP_T = printer.STRUCT_WALL             # material left under the screw heads
 FRONT_T = 3.0                             # front plate thickness (along Z)
 Z_TOP = 32.5                              # front face of the front plate (ring sits here)
 GUSSET_T = printer.STRUCT_WALL
+GUSSET_TIP = 2.0                          # gusset depth left at the far plate edge
+CRASH_N = 50.0                            # a wrist servo stalling (2.94 N*m) with the far plate edge, 68 mm out, against the desk: 43 N
 CAM_X = sum(x for x, _ in M3_HOLES_XZ) / 2  # camera centred on the screw pair
 
 # ---------------------------------------------------------------- derived
@@ -115,11 +122,12 @@ def build():
     # camera standoffs hanging below the front plate
     for x, y in cam_holes:
         part += Pos(x, y, z_board_front) * Cylinder(standoff_d / 2, CAM_STANDOFF, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    # two triangular gussets outside the board envelope (YZ plane)
-    tri = [(y_back_out, z_plate_bot), (y_back_out, back_z[0]), (y_back_out - 0.6 * (plate_w - BACK_T), z_plate_bot)]
+    # two gussets outside the board envelope (YZ plane), tapering over the whole plate length:
+    # a plate left bare beyond a short gusset bends across the layers and is the first thing to snap
+    quad = [(y_back_out, z_plate_bot), (y_back_out, back_z[0]), (y_plate_far, z_plate_bot - GUSSET_TIP), (y_plate_far, z_plate_bot)]
     for sx in (-1, 1):
         x0 = CAM_X + sx * (plate_w / 2 - GUSSET_T / 2)
-        part += extrude(Plane.YZ.offset(x0) * Polygon(*tri, align=None), GUSSET_T / 2, both=True)
+        part += extrude(Plane.YZ.offset(x0) * Polygon(*quad, align=None), GUSSET_T / 2, both=True)
     # cuts: lens hole, M2 pilots (blind, front face stays solid under the ring), M3 holes + counterbores
     part -= Pos(CAM_X, CAM_Y, 0) * Cylinder(lens_hole / 2, 200)
     for x, y in cam_holes:
@@ -128,6 +136,26 @@ def build():
         part -= Pos(x, y_contact, z) * Rot(90, 0, 0) * Cylinder(m3_hole / 2, BACK_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
         part -= Pos(x, y_back_out + (BACK_T - CLAMP_T), z) * Rot(90, 0, 0) * Cylinder(cbore_d / 2, BACK_T - CLAMP_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return part
+
+
+def plate_stress(force):
+    """Peak bending stress (MPa) along the front plate for a force on its far edge, either way along Z.
+
+    Beam theory on the plate plus the two gussets, with the lens bore taken out. In the print
+    orientation this stress pulls the layers apart, so it is checked against printer.Z_TENSILE.
+    """
+    length, root_h, peak = plate_w - BACK_T, z_plate_bot - back_z[0], 0.0
+    for i in range(int(length / 0.1)):
+        s = 0.1 * i                                   # distance from the back plate
+        dy = abs(y_back_out - s - CAM_Y)
+        w = plate_w - (2 * (lens_hole ** 2 / 4 - dy ** 2) ** 0.5 if dy < lens_hole / 2 else 0.0)
+        h = root_h - (root_h - GUSSET_TIP) * s / length
+        a1, a2 = w * FRONT_T, 2 * GUSSET_T * h
+        zb = (a1 * FRONT_T / 2 + a2 * (FRONT_T + h / 2)) / (a1 + a2)   # neutral axis, from the front face
+        inertia = (w * FRONT_T ** 3 / 12 + a1 * (zb - FRONT_T / 2) ** 2
+                   + 2 * GUSSET_T * h ** 3 / 12 + a2 * (FRONT_T + h / 2 - zb) ** 2)
+        peak = max(peak, force * (length - s) * max(zb, FRONT_T + h - zb) / inertia)
+    return peak
 
 
 def measure_interface(wrist):
@@ -164,6 +192,9 @@ def check(part, wrist):
     bad = {k: round(v, 2) for k, v in walls.items() if v < printer.MIN_WALL - 1e-9}
     assert not bad, f"walls below MIN_WALL {printer.MIN_WALL}: {bad}"
     assert CLAMP_T >= printer.STRUCT_WALL
+    # crash load: the plate must not snap across the layers
+    stress = plate_stress(CRASH_N)
+    assert printer.Z_TENSILE / stress >= printer.SAFETY, f"plate stress {stress:.1f} MPa at {CRASH_N} N"
     # screw reaches the nut
     engage = SCREW_LEN - CLAMP_T - GAP - WRIST_WALL
     assert MIN_NUT_ENGAGE <= engage <= NUT_T + 0.9, engage
@@ -189,7 +220,7 @@ def check(part, wrist):
     assert len(part.solids()) == 1, f"{len(part.solids())} solids"
     assert abs(part.bounding_box().size.X - plate_w) < 1e-6, part.bounding_box().size.X
     printer.check_fits(part)
-    return walls, engage
+    return walls, engage, stress
 
 
 def render(part, wrist, path, size=900):
@@ -235,7 +266,7 @@ def render(part, wrist, path, size=900):
 def main():
     wrist = import_step(str(WRIST_STEP))
     part = build()
-    walls, engage = check(part, wrist)
+    walls, engage, stress = check(part, wrist)
     out = HERE / "out"
     out.mkdir(exist_ok=True)
     export_step(part, str(out / "camera_mount.step"))
@@ -248,6 +279,8 @@ def main():
           f"{abs(M3_HOLES_XZ[1][0] - M3_HOLES_XZ[0][0]):.1f} mm; nut engagement {engage:.1f} mm")
     print(f"camera: lens axis +Z at x={CAM_X:.2f}, y={CAM_Y:.2f}; ring seat dia {seat_d:.1f} at z={Z_TOP}")
     print("min walls:", {k: round(v, 2) for k, v in walls.items()})
+    print(f"crash load {CRASH_N:.0f} N on the far plate edge: {stress:.1f} MPa across the layers, "
+          f"safety factor {printer.Z_TENSILE / stress:.1f} on {printer.Z_TENSILE:.0f} MPa")
     render(part, wrist, out / "camera_mount.png")
     print("all asserts passed")
     return part, wrist

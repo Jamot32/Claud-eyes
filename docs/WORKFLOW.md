@@ -67,7 +67,7 @@ python3 tools/fusion_sync.py sync     # both
 
 1. **Describe** the part: what it holds, what it attaches to, key dimensions.
 2. **Model**: Claude writes `mech/<part>.py` in build123d. All dimensions are named parameters at the top of the script; clearances and wall rules come from `mech/printer.py` (see [printer.md](printer.md)). Every part must fit the printer design limits.
-3. **Self-check**: the script asserts wall thickness, hole sizes, and no collision with the servo / camera reference models.
+3. **Self-check**: the script asserts wall thickness, hole sizes, and no collision with the servo / camera reference models. It also checks one load case against the strength values in `mech/printer.py` (see [strength.md](strength.md)).
 4. **Export**: STEP + STL, plus a rendered image Claude and the user can look at.
 5. **Slice**: OrcaSlicer CLI produces the 3MF and reports print time and filament.
 6. **Approve** (user): only then print.

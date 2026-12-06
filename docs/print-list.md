@@ -87,6 +87,9 @@ Every batch below was sliced as one real plate, not added up from the single-par
 
 - **Infill and material:** 20 % infill and generic PLA, as this task asked. The guide says
   15 % and PLA+. At 15 % the time and filament come out a little lower.
+- **Walls:** these slices use the profile's wall count (2 in the OrcaSlicer source profile).
+  [strength.md](strength.md) recommends 4 walls on the load-bearing parts, which adds time and filament.
+  Not re-sliced yet.
 - **Supports in horizontal screw holes were not blocked.** The CLI can't paint support blockers,
   so the numbers above include that support, and time and grams run slightly high. Before
   printing, add support blockers or paint "no support" on the horizontal screw holes in the

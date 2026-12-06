@@ -8,7 +8,7 @@ Shared printers at a print lab: four identical QIDI X-Max units, used in person.
 |---|---|---|
 | Build volume | 300 x 250 x 300 mm (X x Y x Z) | All3DP review (Feb 2020), SimplyPrint |
 | Nozzle | 0.4 mm, single head | same |
-| Max hotend temp | 300 °C | same |
+| Max hotend temp | 300 °C with the all-metal print head; 240 °C with the PTFE-lined head fitted as standard | same; 3DPrintBeginner review |
 | Max bed temp | 100 °C | same |
 | Enclosure | Fully enclosed | QIDI X-Max design |
 | File format | G-code (.gcode) | SimplyPrint |
@@ -47,11 +47,14 @@ These values live as named parameters in a shared build123d file (planned: `mech
 
 | Material | Use | Nozzle / bed (start) |
 |---|---|---|
-| PLA (white, light grey) | Most parts, matches the clean lab style | 205 °C / 60 °C |
-| PETG | Parts near servos (heat) or under load | 235 °C / 80 °C |
-| ABS / ASA | Possible because the printer is enclosed; only if needed | 250 °C / 100 °C |
+| PLA+ or standard PLA (white, light grey) | Load-bearing arm parts | 220 °C / 60 °C, door open and top cover off |
+| Matte PLA | Camera mount, cable clips, covers; matches the clean lab style | 220 °C / 60 °C, door open and top cover off |
+| PETG | The three parts on the shoulder servo, only if it runs above 45 °C | 235 to 240 °C / 80 °C (240 °C is the limit of the standard print head) |
+| ABS / ASA | Only with the all-metal print head and the enclosure closed; not needed so far | 250 °C / 100 °C |
 
 Matte filament preferred near the camera to reduce glare.
+
+How the filaments rank on strength, heat and creep, the slicer settings that matter, and the sources behind this table: [strength.md](strength.md).
 
 ## Calibration before the first real part
 

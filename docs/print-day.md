@@ -51,6 +51,11 @@ object. The slicer arranged each plate with auto-arrange. The largest plate foot
   wall-clock. Probably the settings that keep a fixed number of layers, such as the 3 support interface layers and the
   shell layer counts, come out thicker at 0.28 mm. The SO-ARM101 guide calls for 0.20 mm, so print OFFICIAL
   unless the time matters more than matching the guide.
+- **FAST also costs strength.** In a published test, parts loaded across their layers held about half as much
+  at 0.3 mm layers as at 0.15 mm ([strength.md](strength.md), section 3). Use OFFICIAL for the load-bearing plates.
+- **The clip G-code is out of date.** `mech/cable_clip.py` changed shape after these slices (strength.md, section 1.4).
+  Re-slice `clips.gcode` from a fresh `mech/out/cable_clip.stl` before print day. strength.md also recommends
+  4 walls on the load-bearing plates, which these slices do not have.
 - Every plate needs under 100 g, so one 1 kg spool per printer is plenty.
 
 ## Order of the day
