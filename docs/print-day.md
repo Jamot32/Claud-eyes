@@ -2,74 +2,77 @@
 
 Four identical QIDI X-Max printers (0.4 mm nozzle, PLA) print the 11 follower parts at the same time,
 plus our clearance coupon and 4 cable clips. All the numbers below come from real slices made
-on 2026-12-05. Nothing was added up from the single-part times in [print-list.md](print-list.md).
+on 2026-12-05, after the strength review ([strength.md](strength.md)). Nothing was added up from the
+single-part times in [print-list.md](print-list.md).
 
-G-code and a matching `.3mf` project for every plate are in `C:\Users\syoun\Desktop\Claud-eyes-print\`:
-`P1-official.gcode` … `P4-official.gcode`, `P1-fast.gcode` … `P4-fast.gcode`, `coupon.gcode`, `clips.gcode`.
-The G-code is not committed.
+G-code and a matching `.3mf` project for every plate are in both `C:\Users\syoun\Desktop\Claud-eyes-print\`
+and `C:\Users\syoun\OneDrive\바탕 화면\Claud-eyes-print\` (the two copies are identical):
+`P1.gcode` … `P4.gcode`, `coupon.gcode`, `clips.gcode`, each with its `.3mf`. The earlier 2-wall slices
+(`P1-official`, `P1-fast`, …) are kept in the `old` subfolder of each. Don't print them. The G-code is not committed.
+
+## Printer to file
+
+| Printer | Uses file(s), in this order | Parts | Time | Filament |
+|---|---|---|---|---|
+| 1 | `P4.gcode` | Wrist_Roll_Pitch, Wrist_Roll_Follower, Motor_holder_SO101_Wrist | 15h 04m | 109.7 g |
+| 2 | `P1.gcode` | Base, Base_motor_holder | 16h 28m | 124.0 g |
+| 3 | `P3.gcode` | Rotation_Pitch, Under_arm, WaveShare_Mounting_Plate | 13h 41m | 110.4 g |
+| 4 | `coupon.gcode`, then `clips.gcode`, then `P2.gcode` | clearance_coupon (0h 54m, 6.9 g); 4 x cable_clip (0h 30m, 3.5 g); Upper_arm, Moving_Jaw (both shells), Motor_holder_SO101_Base (12h 46m, 99.8 g) | 14h 10m | 110.2 g |
+
+| Totals | |
+|---|---|
+| **Wall-clock** (the longest printer; heat-up and plate swaps not included) | **16h 28m** (printer 2, P1) |
+| Machine-hours over all four printers | 59h 22m |
+| Filament, arm plates only | 443.9 g |
+| **Filament for the whole day** (with coupon and clips) | **454.3 g** |
+
+- **Four walls cost about 3h 50m of wall-clock and 101 g.** The 2-wall slices finished in 12h 37m with 353.0 g.
+  Every SO-101 plate now has 4 walls, as [strength.md](strength.md) recommends for the load-bearing parts.
+- **The split is the same as before.** The printers now finish within 2h 47m of each other. P1 (Base) gained
+  the most time. Moving Base_motor_holder from P1 to P3 might even this out, but the split was kept as asked
+  and that move was not sliced.
+- **There is no FAST variant.** 0.28 mm layers lose layer bond (strength.md, section 3).
+- **The clips are the new shape** from `mech/cable_clip.py` (the ring on a stem), regenerated before slicing.
+- Every plate needs under 125 g, so one 1 kg spool per printer is plenty.
 
 ## Slicer settings
 
-| | OFFICIAL | FAST |
+| | SO-101 plates P1 to P4 | coupon and clips |
 |---|---|---|
 | Slicer | OrcaSlicer 2.5.3 CLI | same |
-| Printer / filament | `Qidi X-Max 0.4 nozzle`, `Generic PLA @Qidi` (220 °C / 60 °C, 1.24 g/cm³) | same |
-| Process | `0.20mm Standard @Qidi XMax` | the same preset with only `layer_height` set to 0.28. The G-code header still says "0.20mm Standard". |
-| Layer height | 0.20 mm (first layer 0.20) | 0.28 mm (first layer 0.20) |
+| Printer / filament | `Qidi X-Max 0.4 nozzle`, `Generic PLA @Qidi` (1.24 g/cm³) | same |
+| Process | `0.20mm Standard @Qidi XMax` | same |
+| Layer height | 0.20 mm (first layer 0.20) | same |
+| Walls | **4** (`wall_loops`) | 2 (the profile default) |
 | Infill | 15 % (SO-ARM101 guide) | 15 % |
+| Nozzle | 220 °C, first layer too | same |
+| Bed | 60 °C, first layer too | same |
 | Supports | on, `normal(auto)`, threshold 45°, everywhere (not build-plate only) | same |
 
 The profiles are the same as in print-list.md: the Qidi profiles from the OrcaSlicer v2.5.3 source (02.04.00.22),
-with their `inherits` chains flattened. Every file was checked for these values, read back from its G-code footer.
-The parts are in the official orientation. Each part was cut out of `Prusa_Follower_SO101.stl` by matching its
-mesh shells to the individual files' triangle counts. Moving_Jaw is two shells, and both stay together in one
-object. The slicer arranged each plate with auto-arrange. The largest plate footprint is 152 x 155 mm, well inside 280 x 230.
+with their `inherits` chains flattened. The parts are in the official orientation. Each part was cut out of
+`Prusa_Follower_SO101.stl` by matching its mesh shells to the individual files' triangle counts. Moving_Jaw is two
+shells, and both stay together in one object. The slicer arranged each plate with auto-arrange. The largest plate
+footprint is 152 x 155 mm, well inside 280 x 230.
 
-## Plates per printer
-
-| Printer | Plate | Parts | OFFICIAL time | OFFICIAL g | FAST time | FAST g |
-|---|---|---|---|---|---|---|
-| 1 | P4 | Wrist_Roll_Pitch, Wrist_Roll_Follower, Motor_holder_SO101_Wrist | 12h 37m | 88.4 | 10h 24m | 90.0 |
-| 2 | P1 | Base, Base_motor_holder | 12h 34m | 88.9 | 9h 58m | 91.8 |
-| 3 | P3 | Rotation_Pitch, Under_arm, WaveShare_Mounting_Plate | 11h 17m | 86.8 | 9h 19m | 90.0 |
-| 4 | coupon | clearance_coupon (always 0.20 mm) | 0h 54m | 6.9 | 0h 54m | 6.9 |
-| 4 | clips | 4 x cable_clip (always 0.20 mm) | 0h 30m | 3.2 | 0h 30m | 3.2 |
-| 4 | P2 | Upper_arm, Moving_Jaw (both shells), Motor_holder_SO101_Base | 10h 28m | 78.8 | 8h 46m | 81.5 |
-
-| Totals | OFFICIAL | FAST |
-|---|---|---|
-| **Wall-clock** (the longest printer chain; heat-up and plate swaps not included) | **12h 37m** (printer 1, P4) | **10h 24m** (printer 1, P4) |
-| Printer 4 chain: coupon, then clips, then P2 | 11h 51m | 10h 10m |
-| Machine-hours over all four printers | 48h 19m | 39h 50m |
-| Filament, arm plates only | 342.9 g | 353.3 g |
-| **Filament for the whole day** (with coupon and clips) | **353.0 g** | **363.4 g** |
-
-- **The starting split was kept.** On the real slices the four printers finish within 1h 20m of each other
-  (OFFICIAL) or 1h 05m (FAST). P1 and P4 come out within 4 minutes of each other. Moving one small part would
-  only change which plate is the longest. By estimate (not sliced) that saves less than 15 minutes.
-- **FAST uses more filament than OFFICIAL on every plate (1.6 to 3.2 g more).** It saves about 2h 13m of
-  wall-clock. Probably the settings that keep a fixed number of layers, such as the 3 support interface layers and the
-  shell layer counts, come out thicker at 0.28 mm. The SO-ARM101 guide calls for 0.20 mm, so print OFFICIAL
-  unless the time matters more than matching the guide.
-- **FAST also costs strength.** In a published test, parts loaded across their layers held about half as much
-  at 0.3 mm layers as at 0.15 mm ([strength.md](strength.md), section 3). Use OFFICIAL for the load-bearing plates.
-- **The clip G-code is out of date.** `mech/cable_clip.py` changed shape after these slices (strength.md, section 1.4).
-  Re-slice `clips.gcode` from a fresh `mech/out/cable_clip.stl` before print day. strength.md also recommends
-  4 walls on the load-bearing plates, which these slices do not have.
-- Every plate needs under 100 g, so one 1 kg spool per printer is plenty.
+Every file was checked twice: the settings in its footer (`wall_loops`, `layer_height`, `sparse_infill_density`,
+supports), and the temperatures in the G-code commands themselves (`M190 S60`, `M109 S220`).
+**The earlier slices really heated the bed to 45 °C and the first layer to 210 °C**, although their footer
+listed 60 °C. The profile's bed type is "Cool Plate", which uses `cool_plate_temp` (45), and its first-layer
+nozzle temperature was 210. This time every bed temperature is set to 60 and the first layer to 220.
 
 ## Order of the day
 
 1. **Before starting:** level and clean all four beds (glue stick if you use it). Load PLA.
-   Copy the files onto each printer's USB stick: printer 1 `P4-*`, printer 2 `P1-*`, printer 3 `P3-*`,
-   printer 4 `coupon`, `clips`, `P2-*`.
+   Copy the files onto each printer's USB stick: printer 1 `P4.gcode`, printer 2 `P1.gcode`, printer 3 `P3.gcode`,
+   printer 4 `coupon.gcode`, `clips.gcode` and `P2.gcode`.
 2. **0:00** Start **P4** on printer 1, **P1** on printer 2 and **P3** on printer 3, the three longest plates.
    At the same time, start **coupon** on printer 4. Watch every first layer.
 3. **0:54** When the coupon finishes, take it off printer 4 and start **clips**. Measure the coupon while
    the clips print (next section).
 4. **1:24** When the clips finish, start **P2** on printer 4.
-5. **About 11h 17m to 12h 37m (OFFICIAL)** or **9h 19m to 10h 24m (FAST)**: the plates finish. Scrape the
-   parts off with a putty knife and remove all support material.
+5. **From 13h 41m to 16h 28m** the plates finish: P3 first, then printer 4 at 14h 10m, P4 at 15h 04m, P1 last.
+   Scrape the parts off with a putty knife and remove all support material.
    Clear the horizontal screw holes too (see below).
 
 The coupon calibrates **our own** parts (`mech/printer.py`). It does not gate the SO-101 plates, which use
@@ -101,7 +104,7 @@ There are two ways to deal with that:
   the files are ready.
 - **Block it in the GUI** and export again. Time and grams then drop slightly below the table.
   For each plate:
-  1. Open `C:\Users\syoun\Desktop\Claud-eyes-print\P<n>-<variant>.3mf` in OrcaSlicer. It already has the
+  1. Open `P<n>.3mf` from `C:\Users\syoun\Desktop\Claud-eyes-print\` in OrcaSlicer. It already has the
      plate, settings and layout.
   2. **Paint:** select a part and press **L** (support painting). Hold the **right mouse button** to paint
      *Block supports* inside each horizontal screw hole. **Shift + left button** erases. The left button alone
