@@ -29,9 +29,8 @@ across makers.
   PLA sheets give 12 to 24 MPa across layers; the better standard PLA and PLA+ sheets give 31 to 37. Matte
   PLA is fine for the camera head and covers; our own parts are shaped to pass on its numbers.
 - **Settings:** 220 °C nozzle, 0.20 mm layers, 4 walls on the load-bearing parts, door open and top cover
-  off for PLA. The slices in [print-day.md](print-day.md) use all of these (re-sliced 2026-12-05 with 4 walls).
-  Two of its plates must be sliced again for the camera arm (section 6, item 9), and the camera head prints
-  with 100 % infill.
+  off for PLA. The slices in [print-day.md](print-day.md) use all of these (4 walls since 2026-12-05, sliced again
+  for the camera arm on 2026-12-06). The camera head prints with 100 % infill.
   The 0.28 mm FAST slices were dropped because they trade away layer bond.
 - **The end of the arm is a new part.** The claw, its two servos and three printed parts are gone. One
   printed camera head holds the camera and the ring light on the wrist-tilt servo (section 1.3).
@@ -478,8 +477,7 @@ A search of the project's GitHub issues found no report of a cracked part.
 2. The shoulder-lift and elbow servo temperatures after 30 minutes in the usual poses (the servos report it
    over the bus). The estimate is 36 °C at worst (section 1.1). Above 45 °C, print Rotation_Pitch,
    Motor_holder_SO101_Base and Upper_arm in PETG. 45 °C is my threshold: about 10 °C under where PLA softens.
-3. Done: the load-bearing plates are re-sliced with 4 walls; print-day.md has the new times and grams. Two of
-   them need slicing again for the camera arm (item 9).
+3. Done: the load-bearing plates are re-sliced with 4 walls; print-day.md has the new times and grams.
 4. Give the cable clip a clamp that fits the SO-101 links: it has no edge to grip on them (section 1.4), so do
    not print it as it is. Then measure the real cable bundle, run `mech/cable_clip.py` with that diameter,
    print one clip and check that it holds the bundle.
@@ -489,8 +487,9 @@ A search of the project's GitHub issues found no report of a cracked part.
 7. Measure the camera, the ring light and the distance across the two horns of servo 4
    ([parts-needed.md](parts-needed.md), section 8); then rerun `mech/camera_mount.py` and `mech/assembly.py`.
 8. `HEAT_SET_M3` in `mech/printer.py` is unused: no part of the camera arm takes an insert.
-9. Slice the plates again: three parts are gone and the camera head is new ([print-day.md](print-day.md)).
-   The head gets its own slice: `mech/out/camera_mount_print.stl`, 100 % infill.
+9. Done 2026-12-06: the plates are sliced again without the three parts that are gone, Base's clamp ears are
+   sliced solid, and the head has its own slice, `mech/out/camera_mount_print.stl` with 100 % infill
+   ([print-day.md](print-day.md)). Slice the head again if the measurements of item 7 change it.
 10. The ring light behind its 100 ohm resistor: after 30 minutes it should be warm, not hot, and the picture
     bright enough. Both are calculated, not measured (section 1.8).
 11. After printing the head, check its fit on the horns with a sheet of paper before screwing it on

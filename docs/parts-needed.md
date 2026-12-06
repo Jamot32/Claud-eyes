@@ -200,12 +200,12 @@ The small pointed screws cut their own thread in the plastic: stop the moment th
 
 | Part | From | Note |
 |---|---|---|
-| Base, Base_motor_holder, Rotation_Pitch, Motor_holder_SO101_Base, Upper_arm, Under_arm, Motor_holder_SO101_Wrist, WaveShare_Mounting_Plate | the official SO-101 files | 4 walls, as in [print-day.md](print-day.md). In the slicer's preview, check that the two flat ears of Base are filled solid where the clamps press. |
+| Base, Base_motor_holder, Rotation_Pitch, Motor_holder_SO101_Base, Upper_arm, Under_arm, Motor_holder_SO101_Wrist, WaveShare_Mounting_Plate | the official SO-101 files | 4 walls, as in [print-day.md](print-day.md). The two flat ears of Base are sliced solid where the clamps press, with a 100 % infill modifier over each. |
 | Camera head | `mech/out/camera_mount_print.stl`, which already lies on the right face | 24 cm³, about 30 g. **100 % infill**, 0.20 mm layers, no supports. The face on the bed is the closed end of the U, under the ring's cradle; both side walls stand upright and the ring's slot opens upwards. Printed any other way up, the neck's safety factor falls from 2.2 to about 1.2. With 4 walls and sparse infill the 6 mm side walls are hollow in the middle and the strength check no longer holds. Supports off (the plates' profile has them on). Elephant-foot compensation 0.15 mm: the side walls' inner faces start on the bed, and a squashed first layer would narrow the gap for the horns. Print it on the printer whose coupon was measured. **Print it last**, after section 8. |
 | Clearance coupon | `mech/out/clearance_coupon.stl` | One per printer and filament. |
 
 **Not printed any more:** Wrist_Roll_Pitch, Wrist_Roll_Follower, Moving_Jaw and the cable clips. The plates in
-[print-day.md](print-day.md) still contain them and have to be sliced again.
+[print-day.md](print-day.md) were sliced again without them on 2026-12-06.
 
 ## 8. Measure before printing the head
 
@@ -259,7 +259,7 @@ this one is the arm's shadow on the desk, not the arm.
 1. **The arm's software still has six joints.** `arm_mcp` simulates the official arm with its claw and its own
    camera, and the saved poses were taught for that arm. It needs four joints and the new head before its
    pictures mean anything.
-2. **The print plates are stale** (section 7).
+2. **The camera head's slice is provisional** until section 8 is measured ([print-day.md](print-day.md)).
 3. **How the driver board is fixed to its plate** (row 2).
 4. **The real horn-to-horn distance** (section 8). The head is printed again if it does not fit within a sheet
    of paper.
