@@ -1,5 +1,21 @@
 # Print day: SO-ARM101 follower on four QIDI X-Max printers
 
+> **Stale since 2026-12-06.** The arm now has four servos and no claw ([parts-needed.md](parts-needed.md),
+> section 7). Wrist_Roll_Pitch, Wrist_Roll_Follower, Moving_Jaw and the cable clips are no longer printed, and
+> the camera head is new. Plates P2 and P4 and `clips.gcode` below have to be sliced again before print day,
+> without those parts. P1, P3 and the coupon are unchanged; in P1's preview, check that the two flat ears of
+> Base are filled solid where the table clamps press. If they are not, put a 100 % infill modifier over each ear
+> and slice P1 again.
+>
+> **The camera head gets its own slice:** `mech/out/camera_mount_print.stl` (made by
+> `python mech/camera_mount.py`), which already lies on its print face. 100 % infill, 0.20 mm layers,
+> supports switched off (the plates' profile has them on), elephant-foot compensation 0.15 mm (the side walls'
+> inner faces start on the bed and must not come out closer together), the same temperatures as the other
+> plates. Print it on the printer whose coupon was measured. Do not turn it: on any other face its neck is about half
+> as strong ([strength.md](strength.md), section 1.3). It is drawn for a 32 x 32 mm camera, a 40 mm ring light
+> and horns 36.4 mm apart, none of them measured yet: print it last, after
+> [parts-needed.md](parts-needed.md), section 8.
+
 Four identical QIDI X-Max printers (0.4 mm nozzle, PLA) print the 11 follower parts at the same time,
 plus our clearance coupon and 4 cable clips. All the numbers below come from real slices made
 on 2026-12-05, after the strength review ([strength.md](strength.md)). Nothing was added up from the
@@ -33,6 +49,8 @@ and `C:\Users\syoun\OneDrive\바탕 화면\Claud-eyes-print\` (the two copies ar
   and that move was not sliced.
 - **There is no FAST variant.** 0.28 mm layers lose layer bond (strength.md, section 3).
 - **The clips are the new shape** from `mech/cable_clip.py` (the ring on a stem), regenerated before slicing.
+  **Skip `clips.gcode` for now:** the assembled model shows the clip has no edge to grip on the SO-101 links
+  ([parts-needed.md](parts-needed.md), section 7). Cable ties hold the cable instead.
 - Every plate needs under 125 g, so one 1 kg spool per printer is plenty.
 
 ## Slicer settings
