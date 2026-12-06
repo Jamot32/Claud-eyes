@@ -13,8 +13,9 @@ G-code and a matching `.3mf` project for every plate are in `C:\Users\syoun\Desk
 `P1.gcode` … `P4.gcode`, `coupon.gcode` and `camera-head.gcode`, each with its `.3mf`. `P3` and `coupon` are
 unchanged copies of the 2026-12-05 files. `P1` was sliced again with solid clamp ears
 ([below](#bases-clamp-ears-p1)).
-The files one folder up, and their copy on OneDrive, are for the six-servo arm with the claw: don't print `P2`,
-`P4` or `clips` from there. The G-code is not committed.
+The files one folder up, and their copy on OneDrive, are the 2026-12-05 slices for the six-servo arm with the
+claw. Print nothing from there: `P2`, `P4` and `clips` hold parts that are gone, and that `P1` has hollow clamp
+ears. The G-code is not committed.
 
 ## Printer to file
 
@@ -59,10 +60,10 @@ The P1 of 2026-12-05 did not print the two clamp ears solid, so P1 was sliced ag
   sparse infill under either pad, and 98 % of the volume is plastic.
 - **The cost:** 33 minutes and 5.5 g (16h 28m and 124.0 g before).
 - **What else changed:** the layout, walls, supports, layer height and temperatures are the same. The infill of
-  the Base outside the two boxes is not quite the same: with a modifier in the part, the slicer leaves out
-  some solid infill above small bridges inside the Base, on 49 of its 435 layers (for example at Z 25.0, 34.6,
-  61.4 and 69.2 mm), and puts sparse infill there. That is 0.2 cm³ less plastic in a 104 cm³ plate. The motor
-  holder is unchanged.
+  the Base outside the two boxes is not quite the same: on 49 of its 435 layers there is less solid infill and
+  a little more sparse infill, mostly in the strip that runs from ear to ear. That is 0.2 cm³ less plastic in a
+  104 cm³ plate. It does not happen without the modifiers; why the slicer does it was not established. The
+  motor holder is unchanged.
 
 ## Camera head
 
@@ -114,7 +115,8 @@ The flattened profiles, the parts and the scripts that made and checked these fi
 subfolder of `camera-arm`. To slice the head again, run `python slice.py head.json` there. It calls
 `orca-slicer.exe --slice 0 --arrange 1 --orient 0` with the three profiles and these changes to the process:
 `wall_loops` 4, `sparse_infill_density` 100%, `enable_support` 0, `elefant_foot_compensation` 0.15. Arranging
-only moves the head to the middle of the bed. The solid ears of P1 were made by `p1-ears\reslice.py`, which adds
+only moves the head to the middle of the bed. `head.json` names the STL by its full path in the worktree that
+made it; change that path if the STL is somewhere else. The solid ears of P1 were made by `p1-ears\reslice.py`, which adds
 the two modifiers to a copy of the 2026-12-05 `P1.3mf`; the CLI has no option for modifiers.
 
 **Every file was checked by parsing its moves and commands**, not by reading its settings. The checker was
@@ -187,7 +189,8 @@ The camera head has no supports at all. There are two ways to deal with the plat
 - **Block it in the GUI** and export again. Time and grams then drop slightly below the table.
   For each plate:
   1. Open `P<n>.3mf` from `C:\Users\syoun\Desktop\Claud-eyes-print\camera-arm\` in OrcaSlicer. It already has the
-     plate, settings and layout.
+     plate, settings and layout. `P1.3mf` also has the two infill modifiers on Base. It was read back by the
+     CLI only, not opened in the GUI: check that both are listed under Base before you export.
   2. **Paint:** select a part and press **L** (support painting). Hold the **right mouse button** to paint
      *Block supports* inside each horizontal screw hole. **Shift + left button** erases. The left button alone
      *enforces*, so don't use it here. Use a small Circle brush, and turn on "Highlight overhangs" to find the holes.
