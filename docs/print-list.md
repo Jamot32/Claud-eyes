@@ -12,7 +12,7 @@ exactly these 11 parts (96,584 triangles, the same as the 11 individual files ad
 
 | Setting | Value |
 |---|---|
-| Slicer | OrcaSlicer CLI (`orca-slicer.exe`, v2.5.3) |
+| Slicer | OrcaSlicer CLI (`orca-slicer.exe`, 2.5.3 per the G-code header) |
 | Printer | `Qidi X-Max 0.4 nozzle` (bundled Qidi profile 02.04.00.22) |
 | Process | `0.20mm Standard @Qidi XMax`: 0.4 mm nozzle, 0.2 mm layers, **20 % infill** |
 | Filament | `Generic PLA @Qidi` (1.75 mm, 1.24 g/cm³) |
@@ -27,7 +27,7 @@ height in that orientation. Time and filament are for **each part printed alone*
 
 | Part (file) | Qty | Print size (mm) | Fits 280x230x280 | Print time | Filament (g) | Supports | Batch |
 |---|---|---|---|---|---|---|---|
-| Base_SO101.stl | 1 | 110.9 x 72.0 x 87.0 | yes | 11h 2m | 76.7 | yes | P1 / A |
+| Base_SO101.stl | 1 | 110.9 x 72.0 x 87.0 | yes | 11h 3m | 76.7 | yes | P1 / A |
 | Upper_arm_SO101.stl | 1 | 142.1 x 67.3 x 24.5 | yes | 6h 30m | 54.7 | yes | P1 / B |
 | Rotation_Pitch_SO101.stl | 1 | 84.2 x 59.8 x 46.0 | yes | 5h 35m | 42.3 | yes | P1 / A |
 | Under_arm_SO101.stl | 1 | 130.7 x 64.4 x 24.0 | yes | 5h 18m | 44.2 | yes | P1 / B |
@@ -49,7 +49,7 @@ Every batch below was sliced as one real plate, not added up from the single-par
 
 | Plan | Plate | Parts | Plate size used (mm, with skirt) | Print time | Filament (g) |
 |---|---|---|---|---|---|
-| **One plate (P1)** | P1 | All 11: the official `Prusa_Follower_SO101.stl` as is | 267.8 x 224.2 x 87.0 | 50h 43m | 370.5 |
+| **One plate (P1)** | P1 | All 11: the official `Prusa_Follower_SO101.stl`, layout unchanged, centred by the slicer | 267.8 x 224.2 x 87.0 | 50h 43m | 370.5 |
 | Two plates | A (tall parts) | Base, Rotation_Pitch, Wrist_Roll_Pitch, Wrist_Roll_Follower, WaveShare plate | 171.9 x 221.0 x 87.0 | 28h 38m | 204.6 |
 | Two plates | B (flat parts) | Upper_arm, Under_arm, Moving_Jaw, both Motor_holders, Base_motor_holder | 202.6 x 215.4 x 31.4 | 21h 11m | 162.5 |
 | | | **Two-plate total** | | **49h 49m** | **367.1** |
@@ -59,7 +59,9 @@ Every batch below was sliced as one real plate, not added up from the single-par
 - **Two plates** take about the same total time (49h 49m vs 50h 43m). A failure costs less, and
   you can check Plate B's fit before you start the 87 mm tall Base. To make them in OrcaSlicer,
   load `Prusa_Follower_SO101.stl`, use *Split to objects*, and move the Plate A parts to a second
-  plate. Don't rotate anything.
+  plate. Don't rotate anything. *Split to objects* gives 12 objects, not 11, because Moving_Jaw is two separate
+  shells. Keep both Moving_Jaw pieces together on Plate B. (The A/B numbers were sliced from the same
+  geometry, split by part with a script, not through the GUI.)
 - Batching does not cut machine time. One-by-one totals 49h 48m. What batching saves is
   starts, plate swaps and hands-on time.
 
@@ -97,5 +99,6 @@ Every batch below was sliced as one real plate, not added up from the single-par
 - **Revisions:** `Motor_holder_SO101_Wrist` and `Moving_Jaw_SO101` in the plate file are
   0.2–0.3 mm bigger in their bounding box than the individual files. Both files come from the same
   upstream commit (d04fa97, 2025-04-28), so print the plate as the guide says.
-- The times are OrcaSlicer's "normal mode" estimates for the original X-Max profile speeds.
-  Real prints are usually within about ±10 %.
+- The times are OrcaSlicer's "normal mode" estimates at the original X-Max profile speeds.
+- The one-plate slice used the slicer's auto-arrange. With arrange off, the CLI quit with an error
+  (exit -102) on this file. Auto-arrange moves the plate as one object and keeps the official layout.
