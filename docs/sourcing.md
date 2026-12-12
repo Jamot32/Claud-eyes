@@ -1,4 +1,7 @@
-# Sourcing: where to buy Claud-eyes parts
+# Sourcing archive for the six-servo arm
+
+> For the four-servo camera arm, use the [current shopping list](shopping-list.md) and
+> [part specifications](parts-needed.md). The 70 mm ring and six-servo quantities below belong to the older design.
 
 All prices were checked on **2026-12-05**, before tax and shipping unless a row says otherwise. Nothing was bought, and no account was used or created.
 
@@ -6,6 +9,8 @@ All prices were checked on **2026-12-05**, before tax and shipping unless a row 
 - **AliExpress** prices are from the item page for the exact variant named, at the regular price. The site also showed lower "new shopper" prices, which are left out here. No ship-to country was set, so shipping is **not confirmed**.
 - **Kit stores** (Seeed, WowRobo, PartaBot, Autodiscovery, Robonine, RobotEd) price shipping at checkout. Shipping is **not confirmed** for any of them.
 - Prices copied from the official SO-ARM100 README (for example Alibaba at $13.89 per servo) were **not re-checked today** and are labelled that way.
+
+The [December 5 shopping list](shopping-list.old-2026-12-05.md) includes US shipping for the older build.
 
 Source for the official parts list: [TheRobotStudio/SO-ARM100 README](https://github.com/TheRobotStudio/SO-ARM100), sections "Parts for One Follower Arm" and "Kits".
 
@@ -154,7 +159,7 @@ The switch goes in series on the **DC+ line between the PSU and the adapter**, s
 
 ## 8. Filament: matte PLA, 1.75 mm
 
-The official guide specifies **PLA+**. Matte PLA has somewhat weaker layer adhesion, so print the load-bearing links with 4+ walls. The follower prints use well under 1 kg; buy 1 kg of each colour.
+The official guide specifies **PLA+**. Matte PLA has somewhat weaker layer adhesion, so print the load-bearing links with 4+ walls. [strength.md](strength.md) puts numbers on that (22 MPa across layers for Bambu PLA Matte against 31 to 37 for standard PLA and PLA+) and recommends PLA+ or standard PLA for the load-bearing parts, keeping matte PLA for the camera mount, clips and covers. The follower prints use well under 1 kg; buy 1 kg of each colour.
 
 | Option | Store | Price per kg | Colours checked | Notes |
 |---|---|---|---|---|

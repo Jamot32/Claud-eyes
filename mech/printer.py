@@ -26,6 +26,10 @@ MAX_BRIDGE = 20.0
 # Strength design values for the part load checks (sources and reasoning: docs/strength.md).
 # From data sheets, for matte PLA, the weakest filament we plan to use. Nothing is measured on our printers yet.
 Z_TENSILE = 12.0        # MPa across layers: lowest matte PLA sheet (Polymaker Panchroma Matte 12.2; Bambu PLA Matte 22 +/- 4)
+XY_TENSILE = 23.0       # MPa along layers: the same sheet (23.2)
+Z_SHEAR = 6.9           # MPa shear between layers: Z_TENSILE / sqrt(3); no sheet gives it
+BEARING = 40.0          # MPa of pressure under a screw shank, head or pad: PLA under washers held 40.9 for 7 days (ultimate pin bearing: 107)
+E_STIFF = 2932.0        # MPa bending modulus of the stiffest PLA we plan to use (PolyLite PLA Pro sheet): a part forced to bend a set distance is stressed in proportion
 SNAP_STRAIN = 0.02      # bending strain in a part that flexes once to snap on: 70 % of PLA's 2.9 % yield strain
 SAFETY = 2.0            # minimum strength / stress
 

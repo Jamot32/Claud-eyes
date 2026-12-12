@@ -67,7 +67,7 @@ python3 tools/fusion_sync.py sync     # both
 
 1. **Describe** the part: what it holds, what it attaches to, key dimensions.
 2. **Model**: Claude writes `mech/<part>.py` in build123d. All dimensions are named parameters at the top of the script; clearances and wall rules come from `mech/printer.py` (see [printer.md](printer.md)). Every part must fit the printer design limits.
-3. **Self-check**: the script asserts wall thickness, hole sizes, and no collision with the servo / camera reference models. It also checks one load case against the strength values in `mech/printer.py` (see [strength.md](strength.md)).
+3. **Self-check**: the script asserts wall thickness, hole sizes, and no collision with the servo / camera reference models. It also checks its load cases against the strength values in `mech/printer.py` (see [strength.md](strength.md)). `mech/assembly.py` then puts the camera head on the whole arm with the bought parts and checks it against the parts that move next to it (see [parts-needed.md](parts-needed.md)); a new part has to be added to that script by hand. `mech/loads.py` weighs that arm and checks every part and bought component against its load.
 4. **Export**: STEP + STL, plus a rendered image Claude and the user can look at.
 5. **Slice**: OrcaSlicer CLI produces the 3MF and reports print time and filament.
 6. **Approve** (user): only then print.
@@ -91,7 +91,7 @@ Use Fusion instead of build123d for complex curved shapes or full-assembly motio
 ## Loop 4: Hardware bring-up
 
 1. Set servo IDs and calibrate, one servo at a time.
-2. Move one joint at a time at low speed, e-stop within reach.
+2. Move one joint at a time at low speed, the power strip's switch within reach (parts-needed.md, section 5).
 3. Flash firmware with PlatformIO or arduino-cli if a microcontroller is used.
 4. **Approve** (user) before the first full-arm power-on.
 

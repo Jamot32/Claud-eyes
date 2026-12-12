@@ -17,6 +17,7 @@ CALLS = [
     ("arm_move_joints", {"targets": {"shoulder_pan": 40}}),
     ("arm_move_joints", {"targets": {"shoulder_pan": -40}}),
     ("arm_move_joints", {"targets": {"elbow_flex": 140}}),  # refused: outside limit
+    ("arm_move_joints", {"targets": {"elbow_flex": 90, "wrist_flex": 90}}),  # refused: head would hit the upper arm
     ("arm_go_to_pose", {"name": "rest"}),
     ("arm_set_torque", {"on": False}),
 ]

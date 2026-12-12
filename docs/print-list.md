@@ -1,5 +1,9 @@
 # SO-ARM101 follower arm: print list for the QIDI X-Max
 
+> **Changed 2026-12-06.** The camera arm prints 8 of these 11 parts: Wrist_Roll_Pitch, Wrist_Roll_Follower and
+> Moving_Jaw are left out, and our own camera head is added ([print-day.md](print-day.md);
+> [parts-needed.md](parts-needed.md), section 7).
+
 Source: [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100), README section
 "Printing the Parts". Get the files with `python mech/so101/fetch.py`. It saves them to
 `mech/so101/stl/`, which git ignores.

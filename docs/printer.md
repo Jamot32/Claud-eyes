@@ -37,7 +37,7 @@ Every SO-ARM101 part is well under 200 mm, so no part needs splitting. If a futu
 | Heat-set inserts (M3) | 4.0 mm hole, 5.5 mm deep |
 | Overhangs | max 45° without supports |
 | Bridges | under 20 mm |
-| Layer height | 0.2 mm default, 0.12 mm for fine parts like the camera mount |
+| Layer height | 0.2 mm default. The camera head also prints at 0.20 mm, with 100 % infill (print-day.md). |
 | Minimum feature | 0.8 mm (2 nozzle widths) |
 | Text / labels | 0.6 mm deep, 6 mm tall minimum |
 

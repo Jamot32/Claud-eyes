@@ -11,6 +11,9 @@ to the clamp arm, only the two jaw tips could flex, and a 6 mm cable strained th
 which snaps PLA. The inside corners of the clamp and the stem are rounded for the same reason;
 the link therefore stops FILLET short of the clamp's back wall.
 
+Not usable on the SO-101 links as they are: those are solid bars 24 mm thick with no 3 to 5 mm edge
+(found by mech/assembly.py, see docs/parts-needed.md). The clamp needs a new shape before this is printed.
+
 Run: <venv>/bin/python mech/cable_clip.py [cable_d] [link_t]  -> mech/out/cable_clip.{step,stl,png}
 """
 import math

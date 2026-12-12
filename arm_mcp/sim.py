@@ -1,41 +1,64 @@
-"""MuJoCo stand-in for the real arm. The real backend will offer the same methods."""
+"""MuJoCo stand-in for the real arm. The real backend will offer the same methods.
+
+The arm is the one mech/assembly.py builds: the official SO-101 with its hand taken off and our camera head on
+the wrist-tilt servo, so four joints. Every part weighs what mech/loads.py says.
+"""
 import pathlib
+import sys
 
 import mujoco
 import numpy as np
 
-MODEL = pathlib.Path(__file__).resolve().parent / "model" / "so101_new_calib_camera.xml"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "mech"))
+try:
+    import assembly  # noqa: E402
+    import loads  # noqa: E402
+except ModuleNotFoundError as e:
+    raise ModuleNotFoundError(f"{e}. The server needs the mech/ folder next to arm_mcp/, and: pip install mcp build123d scipy") from e
+
 SPEED_DEG_S = 30.0  # fixed speed cap for every move
-ARRIVE_TOL_DEG = 3.0
-PCB_XY = [0.23, 0.025]  # under the lens in the "look-down" pose
+ARRIVE_TOL_DEG = 0.5  # a free move ends within 0.02 degrees; more than this means something stopped it
+
+
+def solid(spec):
+    """Make the head and the desk collide. assembly.py draws them for looks only.
+
+    The head collides as the convex hull of its parts, so the hull also fills the U between its ears. The
+    wrist-tilt servo turns inside that U, so the head and the forearm are kept from colliding at all;
+    mech/assembly.py checks they clear each other at every wrist angle.
+    """
+    for g in spec.body("head").geoms:
+        g.contype = g.conaffinity = 1
+    spec.geom("desk").contype = spec.geom("desk").conaffinity = 1
+    spec.add_exclude(bodyname1="lower_arm", bodyname2="head")
 
 
 class SimArm:
     def __init__(self, start: dict[str, float] | None = None):
-        if not MODEL.exists():
-            raise FileNotFoundError(f"{MODEL} missing. Run: python arm_mcp/fetch_model.py")
-        spec = mujoco.MjSpec.from_file(str(MODEL))
-        w = spec.worldbody
-        w.add_light(pos=[0, 0, 1.5], dir=[0, 0, -1])
-        w.add_geom(name="desk", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[1, 1, 0.05], rgba=[0.75, 0.75, 0.73, 1])
-        # Stand-in for the board under inspection: green PCB with a black chip.
-        w.add_geom(name="pcb", type=mujoco.mjtGeom.mjGEOM_BOX, pos=PCB_XY + [0.001], size=[0.025, 0.018, 0.001],
-                   rgba=[0.1, 0.5, 0.2, 1], contype=0, conaffinity=0)
-        w.add_geom(name="chip", type=mujoco.mjtGeom.mjGEOM_BOX, pos=PCB_XY + [0.003], size=[0.005, 0.005, 0.001],
-                   rgba=[0.05, 0.05, 0.05, 1], contype=0, conaffinity=0)
-        # The upstream model has the camera body but no lens. The lens axis is the
-        # camera mesh's +z; a MuJoCo camera looks along its own -z, hence the flip.
-        # Mesh frames only exist after compiling, so compile, read the frame, add the camera, recompile.
-        spec.visual.global_.offwidth, spec.visual.global_.offheight = 1024, 768
+        if not assembly.MODEL.exists():
+            raise FileNotFoundError(f"{assembly.MODEL} missing. Run: python arm_mcp/fetch_model.py")
+        # Find where the lens looks in the look-down pose, then build again with the stand-in circuit board there.
+        spec, site = assembly.build()
         m = spec.compile()
-        g = m.body("wrist_camera").geomadr[0]
-        flip = np.zeros(4)
-        mujoco.mju_mulQuat(flip, m.geom_quat[g], np.array([0.0, 1.0, 0.0, 0.0]))
-        lens = np.zeros(3)
-        mujoco.mju_rotVecQuat(lens, np.array([0.0, 0.0, 0.016]), m.geom_quat[g])
-        spec.body("wrist_camera").add_camera(name="wrist", pos=m.geom_pos[g] + lens, quat=flip, fovy=52)  # 77.8 deg diagonal at 4:3
+        d = mujoco.MjData(m)
+        assembly.set_pose(m, d, assembly.POSES["look-down"])
+        mujoco.mj_forward(m, d)
+        spec, site = assembly.build(target=assembly.lens_view(m, d, site)["target"])
+        solid(spec)
         self.m = spec.compile()
         self.d = mujoco.MjData(self.m)
+
+        # The real weights, so load_nm is what the real servos would hold.
+        parts = loads.weigh(self.m) + loads.cable_weights(self.m, site)
+        for b in range(1, self.m.nbody):
+            kg = sum(w for body, _, w, _ in parts if body == b)
+            centre = sum(w * p for body, p, w, _ in parts if body == b)
+            # shortcut: upstream's spin inertia scaled to the new weight; only matters for fast moves, work it out from the parts then
+            self.m.body_inertia[b] *= kg / self.m.body_mass[b]
+            self.m.body_ipos[b] = centre / kg if kg else 0
+            self.m.body_mass[b] = kg
+        mujoco.mj_setConst(self.m, self.d)
+
         self.joints = [self.m.joint(i).name for i in range(self.m.njnt)]
         self.limits = {n: tuple(np.degrees(self.m.jnt_range[i]).round(1)) for i, n in enumerate(self.joints)}
         self._gain = (self.m.actuator_gainprm.copy(), self.m.actuator_biasprm.copy())
@@ -64,13 +87,28 @@ class SimArm:
             "load_nm": dict(zip(self.joints, self.d.actuator_force.round(2).tolist())),
         }
 
+    def _touching(self) -> dict:
+        """Pairs of bodies in contact now, with how deep they overlap (metres, below 0)."""
+        deep = {}
+        for c in self.d.contact[:self.d.ncon]:
+            pair = tuple(sorted(self.m.geom_bodyid[[c.geom1, c.geom2]]))
+            deep[pair] = min(c.dist, deep.get(pair, 0.0))
+        return deep
+
     def move(self, targets: dict[str, float]) -> dict[str, float]:
-        """Ramp the named joints to targets (degrees) at SPEED_DEG_S. Returns joints that did not arrive."""
+        """Ramp the named joints to targets (degrees) at SPEED_DEG_S. Returns joints that did not arrive.
+
+        Stops where the arm touches something new, or presses deeper (by more than 0.1 mm) into something it
+        was already touching. So a limp arm resting on itself can still leave, but cannot grind in further.
+        # shortcut: it can still slide along a starting contact at the same depth; the real arm needs current sensing for that.
+        """
         goal = self.d.ctrl.copy()
         for name, deg in targets.items():
             goal[self.joints.index(name)] = np.radians(deg)
         step = np.radians(SPEED_DEG_S) * self.m.opt.timestep
-        while not np.allclose(self.d.ctrl, goal):
+        before = self._touching()
+        while not np.allclose(self.d.ctrl, goal) and all(
+                dist > before.get(pair, 0.0) - 1e-4 for pair, dist in self._touching().items()):
             self.d.ctrl[:] += np.clip(goal - self.d.ctrl, -step, step)
             self._step()
         self._settle(1.0)
@@ -91,8 +129,11 @@ class SimArm:
         self._settle(2.0)
 
     def render(self) -> np.ndarray:
-        """RGB image from the wrist camera."""
-        mujoco.mj_forward(self.m, self.d)
-        self._renderer.update_scene(self.d, camera="wrist")
-        return self._renderer.render()
+        """RGB image from the camera on the head.
 
+        The head has four lens cameras because the real lens depth and which way round the camera board sits are not
+        known yet (see mech/assembly.py). This uses "lens": the front of the plate, the board as drawn.
+        """
+        mujoco.mj_forward(self.m, self.d)
+        self._renderer.update_scene(self.d, camera="lens")
+        return self._renderer.render()
