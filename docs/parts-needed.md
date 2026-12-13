@@ -1,9 +1,13 @@
-# Parts needed: the smallest list that builds the camera arm
+# Board-camera arm engineering reference
+
+> **The current build uses an iPhone 14 Plus in a case.** Use the [phone shopping list](shopping-list.md)
+> for purchases and its preliminary load estimate. The camera head, light, cabling and load checks below
+> describe the earlier design. The phone holder needs its own fit and load checks.
 
 Rewritten 2026-12-06 for the arm with **four servos and no claw**. The arm now carries a camera and a ring
 light and nothing else. This is the engineering list: what the design needs, the numbers each part must meet
-to fit and to be strong enough, where it sits and what holds it. Stores and prices belong in
-[shopping-list.md](shopping-list.md). The December 12, 2026 estimate for section 2, rows 1–12, is **$160.94**
+to fit and to be strong enough, where it sits and what holds it. The December 12 estimate for the previous
+board-camera design (section 2, rows 1–12) was **$160.94**
 with economy shipping to the US, before tax and tools. Section 3 compares it with the old list.
 
 **Nothing has been bought, printed or measured yet.** The numbers come from three scripts that check
@@ -98,7 +102,7 @@ driver board, one for the camera.
 
 ## 3. What changed in shopping-list.md
 
-[shopping-list.md](shopping-list.md) was repriced on 2026-12-12 and follows section 2. The table below is the
+The December 12 board-camera estimate used section 2. The table below is the
 difference from the old list for the six-servo arm, kept as
 [shopping-list.old-2026-12-05.md](shopping-list.old-2026-12-05.md), at that list's prices.
 
@@ -120,7 +124,7 @@ difference from the old list for the six-servo arm, kept as
 | M3 screw assortment | $9.99 | **drop**; ten M3x6 instead | The servo boxes hold every screw, with none spare (row 12). |
 | not listed | | **add**: 6 cable ties, a USB extension for the camera, the resistor, ten M3x6 screws, and whatever is missing of the tools and the switch | Rows 6, 9, 11 to 13 and the tools paragraph. |
 
-The new list comes to **$160.94** with economy servo shipping, a **$42.85** saving against $203.79.
+The board-camera list came to **$160.94** with economy servo shipping, a **$42.85** saving against $203.79.
 Standard servo shipping brings the parts total to **$171.08**. Both estimates exclude sales tax and tools.
 
 ## 4. Where each part goes
@@ -301,7 +305,7 @@ Opened 2026-12-05 and 2026-12-06.
 6. innomaker U20-16MP-AF manual: https://raw.githubusercontent.com/INNO-MAKER/U20-16MP-AF/main/U20-16MP-AF%20Usermanual.pdf
 7. Arducam B0560, a 32 x 32 mm autofocus board that focuses from 10 cm: https://cdn.arducam.com/downloads/datasheet/B0560_4K_HDR_USB_Camera_Datasheet.pdf
 8. Pixels needed to read text: Cognex OCRMax (8 x 8 pixels at least) https://docs.cognex.com/is_580/web/EN/ezb/Content/EasyBuilder/Inspect_ID_ReadTextOCRMax_Param_Segmentation.htm ; Vadzo Imaging (20 to 30 pixels) https://www.vadzoimaging.com/post/high-resolution-embedded-camera-ocr-applications
-9. The 40 mm ring: the dimension pictures in the listing on shopping-list.md (40 mm, 24 mm, 2 mm, 400 mA at most, "add heatsink"); the same ring at a distributor, 2.5 mm thick: https://kamami.pl/en/led-rings/1185820-led-ring-type-cob-cold-white-40mm-5906623400775.html
+9. The [previous ring listing](https://www.aliexpress.us/item/3256808377170070.html) showed 40 mm, 24 mm, 2 mm, 400 mA at most. A [distributor](https://kamami.pl/en/led-rings/1185820-led-ring-type-cob-cold-white-40mm-5906623400775.html) lists 2.5 mm thickness.
 10. Dimmers and flicker bands on camera: https://support.enttec.com/pixel/pixel-general-knowledge/why-do-leds-flicker-on-camera ; https://quinled.info/2018/09/08/pwm-dimming-and-its-frequency/
 11. Bessey trigger clamps, force and reach: https://besseytools.com/getmedia/88405ae5-d85a-4b19-82a7-cf8615fe8534/BESSEY_EHK-Trigger-clamp_EN.pdf.aspx
 12. Molex Mini-SPOX, the servo plug family: https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/526/5264/52641001-PS-000.pdf

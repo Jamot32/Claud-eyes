@@ -1,7 +1,7 @@
 # Sourcing archive for the six-servo arm
 
-> For the four-servo camera arm, use the [current shopping list](shopping-list.md) and
-> [part specifications](parts-needed.md). The 70 mm ring and six-servo quantities below belong to the older design.
+> For the iPhone 14 Plus build, use the [current shopping list](shopping-list.md).
+> The 70 mm ring and six-servo quantities below belong to the older design.
 
 All prices were checked on **2026-12-05**, before tax and shipping unless a row says otherwise. Nothing was bought, and no account was used or created.
 
