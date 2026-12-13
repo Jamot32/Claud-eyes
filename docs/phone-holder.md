@@ -63,12 +63,26 @@ First run, with a box of x -85..85, y -10..78, z 23..39 and a 299 g head (phone 
 Other layouts lost: centred in Y, or offset to -Y, hits the arm in the rest pose and blocks wrist_flex 91..95; portrait
 and a "paddle" (phone sticking straight out past the wrist) need 86 to 92 % of stall to move.
 
-**That box was too small and too light.** The phone is 160.84 x 78.07 x 7.80 mm (11.22 over the camera) and 203 g; thin
-cases on sale run up to 165.7 x 82.2 x 12.4 mm and about 43 g (section 7). With 3 mm of holder round the largest case
-the box is about x -86..86, y -10..78.5, z 23..40.5, and the Lightning plug stands out further in X. **Run the sweep
-again with the real envelope and weight before fixing the design**, and treat `mech/assembly.py` with the real holder as
-the check that counts. Two checks have not been run at all with a phone on the arm: the table clamps (445 N each) and
-the crash push (PUSH_N = 90 N).
+**That box was a little small and light.** The phone is 160.84 x 78.07 x 7.80 mm (11.22 over the camera) and 203 g; thin
+cases on sale run up to 165.7 x 82.2 x 12.4 mm and about 43 g (section 7).
+
+Second run, the largest thin case with 3 mm of holder round it: box x -86..86, y -10..78.5, z 23..40.5, phone and case
+246 g, holder 50 g (`python mech/whatif_phone.py -86,86,-10,78.5,23,40.5 246 50`):
+
+| Check | Result |
+|---|---|
+| Forearm against the box | still clear: 1.2 mm at wrist_flex -95 deg, 3.5 mm or more elsewhere |
+| Upper arm against the box | unchanged: elbow_flex 87 with wrist_flex 90..95, elbow_flex 97 with wrist_flex 70..95 |
+| Saved poses | all clear; rest 115 mm and look-down 187 mm above the desk |
+| shoulder_lift, worst pose | 1.24 N*m = 127 % of rated, 42 % of stall; elbow_flex 0.64, wrist_flex 0.12 N*m |
+| A move from the worst pose | 81 % of stall, just over the 80 % limit: one more reason for the rule in section 6 |
+| Inside the rated load | 82 % of sampled poses; every pose with shoulder_lift between -50 and 20 deg |
+| home / rest / look-down hold at shoulder_lift | 0.73 / 0.03 / 0.68 N*m, all inside rated |
+
+Not in that box: the Lightning plug and cable, which stand out past the phone's bottom edge along X, and any latch.
+**Sweep the real envelope again once the design is fixed**, and treat `mech/assembly.py` with the real holder as the
+check that counts. Two checks have not been run at all with a phone on the arm: the table clamps (445 N each) and the
+crash push (PUSH_N = 90 N).
 
 ## 5. What the holder must do
 
